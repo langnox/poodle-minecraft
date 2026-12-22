@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="fNbt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="PoodleMinecraft.Tests" />
   </ItemGroup>
 
