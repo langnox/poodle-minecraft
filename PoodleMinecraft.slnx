@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PoodleMinecraft/PoodleMinecraft.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PoodleMinecraft.Tests/PoodleMinecraft.Tests.csproj" />
+  </Folder>
+</Solution>
