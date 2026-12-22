@@ -10,14 +10,14 @@ public sealed class PoodleOptionsTests
     [TestMethod]
     [DataRow("32", 32)]
     [DataRow("64", 64)]
-    [DataRow("192", 192)]
+    [DataRow("72", 72)]
     public void Height_comes_from_the_command_line(string text, int height) =>
         PoodleOptions.Parse(["--height", text])!.Height.Should().Be(height);
 
     [TestMethod]
     [DataRow("--height")]
     [DataRow("--height", "31")]
-    [DataRow("--height", "193")]
+    [DataRow("--height", "73")]
     [DataRow("--height", "tall")]
     [DataRow("--size", "64")]
     public void Unusable_arguments_are_rejected(params string[] args) =>

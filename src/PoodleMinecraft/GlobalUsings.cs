@@ -4,6 +4,7 @@ global using PoodleMinecraft.Model;
 global using PoodleMinecraft.Model.Curls;
 global using PoodleMinecraft.Model.Shapes;
 global using PoodleMinecraft.Model.Voxels;
+global using PoodleMinecraft.Terrain;
 global using PoodleMinecraft.World;
 global using System.IO.Compression;
 global using fNbt;

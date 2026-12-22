@@ -2,6 +2,7 @@ global using PoodleMinecraft.Layout;
 global using PoodleMinecraft.Model;
 global using PoodleMinecraft.Model.Shapes;
 global using PoodleMinecraft.Model.Voxels;
+global using PoodleMinecraft.Terrain;
 global using PoodleMinecraft.World;
 global using System.Collections.Concurrent;
 global using System.IO.Compression;

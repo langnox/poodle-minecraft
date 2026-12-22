@@ -1,6 +1,6 @@
 if (PoodleOptions.Parse(args) is not { } options)
 {
-    Console.Error.WriteLine($"Usage: dotnet run --project src/PoodleMinecraft -- [--height {PoodleOptions.MinimumHeight}..{PoodleOptions.MaximumHeight}]");
+    Console.Error.WriteLine($"Usage: dotnet run --project src/PoodleMinecraft -- [--height {PoodleOptions.MinimumHeight}..{PoodleOptions.MaximumHeightOnSite}]");
 
     return 1;
 }

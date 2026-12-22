@@ -7,6 +7,10 @@ internal static class Blocks
     internal static readonly Block Stone = new("minecraft:stone");
     internal static readonly Block Dirt = new("minecraft:dirt");
     internal static readonly Block Grass = new("minecraft:grass_block");
+    internal static readonly Block Sand = new("minecraft:sand");
+    internal static readonly Block Gravel = new("minecraft:gravel");
+    internal static readonly Block Clay = new("minecraft:clay");
+    internal static readonly Block Water = new("minecraft:water", ("liquid_depth", 0));
 
     private static readonly Dictionary<Material, Block> Materials = new()
     {

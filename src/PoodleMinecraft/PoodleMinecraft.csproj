@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Terrain/Site.bin" LogicalName="Site.bin" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="PoodleMinecraft.Tests" />
   </ItemGroup>
 

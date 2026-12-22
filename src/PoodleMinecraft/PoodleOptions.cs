@@ -4,6 +4,7 @@ internal sealed record PoodleOptions
 {
     internal const int MinimumHeight = 32;
     internal const int MaximumHeight = 192;
+    internal const int MaximumHeightOnSite = 72;
     internal const int DefaultHeight = 48;
     internal const int DefaultShellThickness = 3;
 
@@ -31,7 +32,7 @@ internal sealed record PoodleOptions
     internal static PoodleOptions? Parse(string[] args) => args switch
     {
         [] => new PoodleOptions(),
-        ["--height", var text] when int.TryParse(text, out var height) && height is >= MinimumHeight and <= MaximumHeight => new PoodleOptions { Height = height },
+        ["--height", var text] when int.TryParse(text, out var height) && height is >= MinimumHeight and <= MaximumHeightOnSite => new PoodleOptions { Height = height },
         _ => null
     };
 }

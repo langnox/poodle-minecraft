@@ -26,7 +26,7 @@ internal static class ChunkEncoder
             puts.Add((ChunkKey(chunkX, chunkZ, FinalizedStateTag), BitConverter.GetBytes(2)));
             puts.Add((ChunkKey(chunkX, chunkZ, MetadataTag), ChunkMetadata.EntryKey));
             puts.Add((ChunkKey(chunkX, chunkZ, BlendingTag), NoBlending));
-            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D(chunk.Select(block => block.Key))));
+            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D(chunk.Select(block => block.Key), ChunkBiomes(world, chunkX, chunkZ))));
 
             foreach (var subChunk in chunk.GroupBy(block => (sbyte)(block.Key.Y >> 4)))
             {
@@ -43,7 +43,7 @@ internal static class ChunkEncoder
         return subChunk is { } index ? [.. key, (byte)index] : key;
     }
 
-    private static byte[] Data3D(IEnumerable<Position> positions)
+    private static byte[] Data3D(IEnumerable<Position> positions, byte[] biomes)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -60,14 +60,51 @@ internal static class ChunkEncoder
             writer.Write(height);
         }
 
+        var palette = biomes.Distinct().Order().ToList();
+        var indices = Enumerable.Range(0, 4096).Select(cell => palette.IndexOf(biomes[cell >> 4])).ToArray();
+
         for (var i = 0; i < 24; i++)
         {
-            writer.Write((byte)1);
-            writer.Write(1);
+            if (palette.Count == 1)
+            {
+                writer.Write((byte)1);
+            }
+            else
+            {
+                WritePacked(writer, indices, palette.Count, 1);
+                writer.Write(palette.Count);
+            }
+
+            foreach (var biome in palette)
+            {
+                writer.Write((int)biome);
+            }
         }
 
         writer.Flush();
         return stream.ToArray();
+    }
+
+    private static byte[] ChunkBiomes(WorldBlocks world, int chunkX, int chunkZ) =>
+        [.. Enumerable.Range(0, 256).Select(column => world.Biomes[(chunkX * 16 + (column >> 4), chunkZ * 16 + (column & 15))])];
+
+    private static void WritePacked(BinaryWriter writer, int[] indices, int paletteCount, int flag)
+    {
+        var bits = BitWidths.First(size => 1 << size >= paletteCount);
+        var perWord = 32 / bits;
+        var words = new uint[(indices.Length + perWord - 1) / perWord];
+
+        for (var cell = 0; cell < indices.Length; cell++)
+        {
+            words[cell / perWord] |= (uint)indices[cell] << (cell % perWord * bits);
+        }
+
+        writer.Write((byte)(bits << 1 | flag));
+
+        foreach (var word in words)
+        {
+            writer.Write(word);
+        }
     }
 
     private static byte[] SubChunk(sbyte index, IReadOnlyList<KeyValuePair<Position, Block>> blocks)
@@ -76,14 +113,12 @@ internal static class ChunkEncoder
         palette.AddRange(blocks.Select(block => block.Value).Where(block => block != Blocks.Air).Distinct().OrderBy(block => block.Name, StringComparer.Ordinal));
         var indices = palette.Select((block, i) => (block, i)).ToDictionary(entry => entry.block, entry => entry.i);
 
-        var bits = BitWidths.First(size => 1 << size >= palette.Count);
-        var perWord = 32 / bits;
-        var words = new uint[(4096 + perWord - 1) / perWord];
+        var cells = new int[4096];
 
         foreach (var (position, block) in blocks)
         {
             var cell = ((position.X & 15) << 8) | ((position.Z & 15) << 4) | (position.Y & 15);
-            words[cell / perWord] |= (uint)indices[block] << (cell % perWord * bits);
+            cells[cell] = indices[block];
         }
 
         using var stream = new MemoryStream();
@@ -92,13 +127,7 @@ internal static class ChunkEncoder
         writer.Write((byte)9);
         writer.Write((byte)1);
         writer.Write(index);
-        writer.Write((byte)(bits << 1));
-
-        foreach (var word in words)
-        {
-            writer.Write(word);
-        }
-
+        WritePacked(writer, cells, palette.Count, 0);
         writer.Write(palette.Count);
         writer.Flush();
 

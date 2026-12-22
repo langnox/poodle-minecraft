@@ -1,20 +1,22 @@
 namespace PoodleMinecraft.Tests;
 
 [TestClass]
-public sealed class WorldRoundTripTests : IDisposable
+public sealed class WorldRoundTripTests
 {
-    private readonly string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-    private readonly PoodleWorldBuilder builder = new(new PoodleOptions());
-    private readonly WorldBlocks world;
-    private readonly string archive;
+    private static readonly string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+    private static readonly PoodleWorldBuilder builder = new(new PoodleOptions());
+    private static WorldBlocks world = new();
+    private static string archive = "";
 
-    public WorldRoundTripTests()
+    [ClassInitialize]
+    public static void WriteWorld(TestContext context)
     {
         world = builder.Build();
         archive = McWorldWriter.Write(directory, "Poodle", world, builder.Layout.Spawn);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    [ClassCleanup]
+    public static void DeleteWorld() => Directory.Delete(directory, recursive: true);
 
     [TestMethod]
     public void Zip_contains_expected_entries()
@@ -70,6 +72,38 @@ public sealed class WorldRoundTripTests : IDisposable
     }
 
     [TestMethod]
+    public void Every_chunk_stores_the_natural_biome_at_all_heights()
+    {
+        foreach (var (key, value) in ReadPuts().Where(put => put.Key.Length == 9 && put.Key[8] == ChunkEncoder.Data3DTag))
+        {
+            using var stream = new MemoryStream(value);
+            using var reader = new BinaryReader(stream);
+            stream.Position = 512;
+
+            for (var section = 0; section < 24; section++)
+            {
+                var bits = reader.ReadByte() >> 1;
+                var words = Enumerable.Range(0, bits * 128).Select(_ => reader.ReadUInt32()).ToArray();
+                var palette = Enumerable.Range(0, bits == 0 ? 1 : reader.ReadInt32()).Select(_ => reader.ReadInt32()).ToArray();
+
+                for (var cell = 0; cell < 4096; cell++)
+                {
+                    var index = bits == 0 ? 0 : (int)(words[cell * bits / 32] >> (cell * bits % 32)) & ((1 << bits) - 1);
+                    var x = BitConverter.ToInt32(key, 0) * 16 + (cell >> 8);
+                    var z = BitConverter.ToInt32(key, 4) * 16 + ((cell >> 4) & 15);
+
+                    if (palette[index] != Site.ColumnAt(x, z).Biome)
+                    {
+                        Assert.Fail($"Biome differs at {x}, {z}");
+                    }
+                }
+            }
+
+            stream.Position.Should().Be(value.Length);
+        }
+    }
+
+    [TestMethod]
     public void Every_chunk_has_the_records_that_prevent_terrain_blending()
     {
         var puts = ReadPuts();
@@ -95,10 +129,10 @@ public sealed class WorldRoundTripTests : IDisposable
             .ToDictionary();
 
         decoded.Should().HaveCount(world.Placed.Count);
-        world.Placed.Should().OnlyContain(block => decoded.GetValueOrDefault(block.Key) == block.Value.Name);
+        world.Placed.All(block => decoded.GetValueOrDefault(block.Key) == block.Value.Name).Should().BeTrue();
     }
 
-    private List<(byte[] Key, byte[] Value)> ReadPuts()
+    private static List<(byte[] Key, byte[] Value)> ReadPuts()
     {
         var records = LevelDbLog.ReadRecords(File.ReadAllBytes(Path.Combine(directory, "Poodle", "db", "000003.log")));
         return LevelDbLog.ReadBatch(records.Should().ContainSingle().Subject);
