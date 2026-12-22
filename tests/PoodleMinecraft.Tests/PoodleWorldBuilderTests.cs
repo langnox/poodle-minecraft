@@ -18,6 +18,24 @@ public sealed class PoodleWorldBuilderTests
     }
 
     [TestMethod]
+    public void Statue_is_the_hollow_poodle_block_for_block()
+    {
+        var statue = Statues.Of(32).Hollow;
+        var placed = new PoodleWorldBuilder(new PoodleOptions { Height = 32 }).Build().Placed;
+
+        placed.Count(block => block.Value != Blocks.Ground).Should().Be(statue.CountMaterials().Values.Sum());
+
+        foreach (var (position, block) in placed.Where(block => block.Value != Blocks.Ground))
+        {
+            block.Should().Be(Blocks.For(statue[position.X - statue.OriginX, position.Y - StatueLayout.BottomY, position.Z - statue.OriginZ]));
+        }
+    }
+
+    [TestMethod]
+    public void Every_material_has_a_block() =>
+        Enum.GetValues<Material>().Select(material => Blocks.For(material).Name).Should().OnlyHaveUniqueItems();
+
+    [TestMethod]
     public void Ground_fills_every_written_chunk()
     {
         var placed = new PoodleWorldBuilder(new PoodleOptions()).Build().Placed;

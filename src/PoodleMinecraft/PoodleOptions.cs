@@ -4,6 +4,7 @@ internal sealed record PoodleOptions
 {
     internal const int MinimumHeight = 32;
     internal const int MaximumHeight = 192;
+    internal const int DefaultShellThickness = 3;
 
     internal int Height
     {
@@ -15,6 +16,16 @@ internal sealed record PoodleOptions
             field = value;
         }
     } = MinimumHeight;
+
+    internal int ShellThickness
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            field = value;
+        }
+    } = DefaultShellThickness;
 
     internal static PoodleOptions? Parse(string[] args) => args switch
     {

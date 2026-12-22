@@ -32,4 +32,16 @@ public sealed class PoodleOptionsTests
 
         create.Should().Throw<ArgumentOutOfRangeException>();
     }
+
+    [TestMethod]
+    public void Shell_is_3_blocks_thick_by_default() =>
+        new PoodleOptions().ShellThickness.Should().Be(3);
+
+    [TestMethod]
+    public void Shell_without_thickness_is_rejected()
+    {
+        var create = () => new PoodleOptions { ShellThickness = 0 };
+
+        create.Should().Throw<ArgumentOutOfRangeException>();
+    }
 }
