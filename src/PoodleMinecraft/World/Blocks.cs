@@ -3,7 +3,10 @@ namespace PoodleMinecraft.World;
 internal static class Blocks
 {
     internal static readonly Block Air = new("minecraft:air");
-    internal static readonly Block Ground = new("minecraft:grass_block");
+    internal static readonly Block Bedrock = new("minecraft:bedrock");
+    internal static readonly Block Stone = new("minecraft:stone");
+    internal static readonly Block Dirt = new("minecraft:dirt");
+    internal static readonly Block Grass = new("minecraft:grass_block");
 
     private static readonly Dictionary<Material, Block> Materials = new()
     {

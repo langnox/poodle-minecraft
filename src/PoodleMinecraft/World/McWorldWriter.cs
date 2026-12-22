@@ -15,7 +15,7 @@ internal static class McWorldWriter
         var database = Path.Combine(folder, "db");
         Directory.CreateDirectory(database);
 
-        File.WriteAllBytes(Path.Combine(folder, "level.dat"), LevelDat.Build(levelName, spawn));
+        File.WriteAllBytes(Path.Combine(folder, "level.dat"), LevelDat.Build(levelName, StatueLayout.Seed, spawn));
         File.WriteAllText(Path.Combine(folder, "levelname.txt"), levelName);
         LevelDbWriter.Write(database, ChunkEncoder.Encode(world));
 

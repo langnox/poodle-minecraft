@@ -6,12 +6,16 @@ internal static class ChunkEncoder
     private const byte FinalizedStateTag = 0x36;
     internal const byte Data3DTag = 0x2B;
     internal const byte SubChunkTag = 0x2F;
+    internal const byte MetadataTag = 0x3F;
+    internal const byte BlendingTag = 0x40;
+
+    internal static readonly byte[] NoBlending = [0x00, 0x0C];
 
     private static readonly int[] BitWidths = [1, 2, 3, 4, 5, 6, 8, 16];
 
     internal static List<(byte[] Key, byte[] Value)> Encode(WorldBlocks world)
     {
-        var puts = new List<(byte[] Key, byte[] Value)>();
+        var puts = new List<(byte[] Key, byte[] Value)> { (ChunkMetadata.DictionaryKey, ChunkMetadata.Dictionary()) };
         var chunks = world.Placed.GroupBy(block => (X: block.Key.X >> 4, Z: block.Key.Z >> 4));
 
         foreach (var chunk in chunks)
@@ -20,7 +24,9 @@ internal static class ChunkEncoder
 
             puts.Add((ChunkKey(chunkX, chunkZ, VersionTag), [42]));
             puts.Add((ChunkKey(chunkX, chunkZ, FinalizedStateTag), BitConverter.GetBytes(2)));
-            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D()));
+            puts.Add((ChunkKey(chunkX, chunkZ, MetadataTag), ChunkMetadata.EntryKey));
+            puts.Add((ChunkKey(chunkX, chunkZ, BlendingTag), NoBlending));
+            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D(chunk.Select(block => block.Key))));
 
             foreach (var subChunk in chunk.GroupBy(block => (sbyte)(block.Key.Y >> 4)))
             {
@@ -37,14 +43,21 @@ internal static class ChunkEncoder
         return subChunk is { } index ? [.. key, (byte)index] : key;
     }
 
-    private static byte[] Data3D()
+    private static byte[] Data3D(IEnumerable<Position> positions)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
+        var heights = new short[256];
 
-        for (var i = 0; i < 256; i++)
+        foreach (var position in positions)
         {
-            writer.Write((short)0);
+            var column = ((position.Z & 15) << 4) | (position.X & 15);
+            heights[column] = Math.Max(heights[column], (short)(position.Y - StatueLayout.BedrockY + 1));
+        }
+
+        foreach (var height in heights)
+        {
+            writer.Write(height);
         }
 
         for (var i = 0; i < 24; i++)

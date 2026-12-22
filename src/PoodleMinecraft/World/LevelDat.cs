@@ -4,11 +4,10 @@ internal static class LevelDat
 {
     private const int StorageVersion = 10;
     private const int NetworkVersion = 800;
+    private const int Infinite = 1;
     private const int Creative = 1;
 
     private static readonly int[] ClientVersion = [1, 21, 80, 0, 0];
-
-    private static readonly string FlatWorldLayers = $$"""{"biome_id":1,"block_layers":[{"block_name":"{{Blocks.Ground.Name}}","count":1}],"encoding_version":6,"structure_options":null,"world_version":"version.post_1_18"}""";
 
     private static readonly (string Name, bool Value)[] GameRules =
     [
@@ -17,7 +16,7 @@ internal static class LevelDat
         ("domobspawning", false)
     ];
 
-    internal static byte[] Build(string levelName, Position spawn)
+    internal static byte[] Build(string levelName, long seed, Position spawn)
     {
         var root = new NbtCompound("")
         {
@@ -26,9 +25,8 @@ internal static class LevelDat
             new NbtList("lastOpenedWithVersion", ClientVersion.Select(version => new NbtInt(version)), NbtTagType.Int),
             new NbtList("MinimumCompatibleClientVersion", ClientVersion.Select(version => new NbtInt(version)), NbtTagType.Int),
             new NbtString("baseGameVersion", "*"),
-            new NbtInt("Generator", 2),
-            new NbtString("FlatWorldLayers", FlatWorldLayers),
-            new NbtLong("RandomSeed", 0),
+            new NbtInt("Generator", Infinite),
+            new NbtLong("RandomSeed", seed),
             new NbtInt("SpawnX", spawn.X),
             new NbtInt("SpawnY", spawn.Y),
             new NbtInt("SpawnZ", spawn.Z),

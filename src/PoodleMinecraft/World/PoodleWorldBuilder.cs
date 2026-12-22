@@ -26,7 +26,7 @@ internal sealed class PoodleWorldBuilder(PoodleOptions options)
                 {
                     if (statue[x, y, z] is not Material.Air and var material)
                     {
-                        world.Set(new Position(x + statue.OriginX, y + StatueLayout.BottomY, z + statue.OriginZ), Blocks.For(material));
+                        world.Set(new Position(x + statue.OriginX + StatueLayout.CenterX, y + StatueLayout.BottomY, z + statue.OriginZ + StatueLayout.CenterZ), Blocks.For(material));
                     }
                 }
             }
@@ -39,10 +39,15 @@ internal sealed class PoodleWorldBuilder(PoodleOptions options)
 
         foreach (var (x, z) in chunks)
         {
-            world.Fill(
-                new Position(x * 16, StatueLayout.GroundY, z * 16),
-                new Position(x * 16 + 15, StatueLayout.GroundY, z * 16 + 15),
-                Blocks.Ground);
+            FillLayers(StatueLayout.BedrockY, StatueLayout.BedrockY, Blocks.Bedrock);
+            FillLayers(StatueLayout.BedrockY + 1, StatueLayout.GroundY - 4, Blocks.Stone);
+            FillLayers(StatueLayout.GroundY - 3, StatueLayout.GroundY - 1, Blocks.Dirt);
+            FillLayers(StatueLayout.GroundY, StatueLayout.GroundY, Blocks.Grass);
+
+            void FillLayers(int fromY, int toY, Block block) => world.Fill(
+                new Position(x * 16, fromY, z * 16),
+                new Position(x * 16 + 15, toY, z * 16 + 15),
+                block);
         }
     }
 }

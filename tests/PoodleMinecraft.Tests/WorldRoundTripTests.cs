@@ -44,12 +44,47 @@ public sealed class WorldRoundTripTests : IDisposable
         root["SpawnX"]!.IntValue.Should().Be(builder.Layout.Spawn.X);
         root["SpawnY"]!.IntValue.Should().Be(builder.Layout.Spawn.Y);
         root["SpawnZ"]!.IntValue.Should().Be(builder.Layout.Spawn.Z);
-        root["FlatWorldLayers"]!.StringValue.Should().Contain($"\"{Blocks.Ground.Name}\"");
+        root["Generator"]!.IntValue.Should().Be(1);
+        root["RandomSeed"]!.LongValue.Should().Be(-9064248564846633886);
+        root.Contains("FlatWorldLayers").Should().BeFalse();
     }
 
     [TestMethod]
     public void Manifest_holds_one_valid_record() =>
         LevelDbLog.ReadRecords(File.ReadAllBytes(Path.Combine(directory, "Poodle", "db", "MANIFEST-000001"))).Should().ContainSingle();
+
+    [TestMethod]
+    public void Every_chunk_stores_the_height_of_its_top_blocks()
+    {
+        var heights = ReadPuts()
+            .Where(put => put.Key.Length == 9 && put.Key[8] == ChunkEncoder.Data3DTag)
+            .SelectMany(put => Enumerable.Range(0, 256).Select(column => (
+                X: BitConverter.ToInt32(put.Key, 0) * 16 + (column & 15),
+                Z: BitConverter.ToInt32(put.Key, 4) * 16 + (column >> 4),
+                TopY: BitConverter.ToInt16(put.Value, column * 2) - 65)));
+        var expected = world.Placed.Keys
+            .GroupBy(position => (position.X, position.Z))
+            .Select(column => (column.Key.X, column.Key.Z, TopY: column.Max(position => position.Y)));
+
+        heights.Order().Should().Equal(expected.Order());
+    }
+
+    [TestMethod]
+    public void Every_chunk_has_the_records_that_prevent_terrain_blending()
+    {
+        var puts = ReadPuts();
+        var dictionary = puts.Single(put => put.Key.SequenceEqual(ChunkMetadata.DictionaryKey)).Value;
+        var chunks = world.Placed.Keys.Select(position => (X: position.X >> 4, Z: position.Z >> 4)).Distinct();
+
+        BitConverter.ToInt32(dictionary).Should().Be(1);
+        Convert.ToHexStringLower(SHA256.HashData(dictionary.AsSpan(4))).Should().Be("21c809f7540c5d349a3e033ad2913949c16c72b924f5da9694738a2881034d03");
+
+        foreach (var (x, z) in chunks)
+        {
+            puts.Single(put => put.Key.SequenceEqual(ChunkEncoder.ChunkKey(x, z, ChunkEncoder.MetadataTag))).Value.Should().Equal(ChunkMetadata.EntryKey);
+            puts.Single(put => put.Key.SequenceEqual(ChunkEncoder.ChunkKey(x, z, ChunkEncoder.BlendingTag))).Value.Should().Equal(ChunkEncoder.NoBlending);
+        }
+    }
 
     [TestMethod]
     public void World_file_decodes_to_exactly_the_placed_blocks()
