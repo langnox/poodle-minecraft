@@ -4,6 +4,7 @@ internal sealed record PoodleOptions
 {
     internal const int MinimumHeight = 32;
     internal const int MaximumHeight = 192;
+    internal const int DefaultHeight = 48;
     internal const int DefaultShellThickness = 3;
 
     internal int Height
@@ -15,7 +16,7 @@ internal sealed record PoodleOptions
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MaximumHeight);
             field = value;
         }
-    } = MinimumHeight;
+    } = DefaultHeight;
 
     internal int ShellThickness
     {

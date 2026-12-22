@@ -4,8 +4,8 @@ namespace PoodleMinecraft.Tests;
 public sealed class PoodleOptionsTests
 {
     [TestMethod]
-    public void Height_is_32_blocks_without_arguments() =>
-        PoodleOptions.Parse([])!.Height.Should().Be(32);
+    public void Height_is_48_blocks_without_arguments() =>
+        PoodleOptions.Parse([])!.Height.Should().Be(48);
 
     [TestMethod]
     [DataRow("32", 32)]
