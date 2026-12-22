@@ -1,12 +1,14 @@
 namespace PoodleMinecraft.World;
 
-internal sealed record Block(string Name, (string Name, int Value)? State = null)
+internal sealed record Block(string Name, params BlockState[] States)
 {
+    internal bool IsPassable { get; init; }
+
     internal NbtCompound ToNbt() =>
     [
         with(""),
         new NbtString("name", Name),
-        State is { } state ? new NbtCompound("states") { new NbtInt(state.Name, state.Value) } : new NbtCompound("states"),
+        new NbtCompound("states", States.Select(state => state.ToNbt())),
         new NbtInt("version", 18168865)
     ];
 }

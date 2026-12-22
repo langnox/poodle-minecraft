@@ -10,6 +10,7 @@ internal sealed class PoodleWorldBuilder(PoodleOptions options)
 
         BuildStatue(world);
         TerrainBuilder.Build(world, Layout);
+        PlantBuilder.Build(world, Layout);
 
         return world;
     }

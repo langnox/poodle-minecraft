@@ -64,7 +64,7 @@ public sealed class WorldRoundTripTests
                 X: BitConverter.ToInt32(put.Key, 0) * 16 + (column & 15),
                 Z: BitConverter.ToInt32(put.Key, 4) * 16 + (column >> 4),
                 TopY: BitConverter.ToInt16(put.Value, column * 2) - 65)));
-        var expected = world.Placed.Keys
+        var expected = world.Placed.Where(block => !block.Value.IsPassable).Select(block => block.Key)
             .GroupBy(position => (position.X, position.Z))
             .Select(column => (column.Key.X, column.Key.Z, TopY: column.Max(position => position.Y)));
 

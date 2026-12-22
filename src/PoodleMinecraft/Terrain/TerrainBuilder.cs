@@ -15,7 +15,7 @@ internal static class TerrainBuilder
             for (var z = area.MinZ; z <= area.MaxZ; z++)
             {
                 var natural = Site.ColumnAt(x, z);
-                var height = HeightAt(natural.Height, layout.Pad.DistanceTo(x, z));
+                var height = HeightAt(layout, x, z);
 
                 BuildColumn(world, x, z, height, layout.Pad.DistanceTo(x, z) == 0 ? Blocks.Grass : SurfaceAt(natural, height));
                 world.Biomes[(x, z)] = natural.Biome;
@@ -23,9 +23,10 @@ internal static class TerrainBuilder
         }
     }
 
-    private static int HeightAt(int natural, double distanceToPad)
+    internal static int HeightAt(StatueLayout layout, int x, int z)
     {
-        var part = Math.Min(distanceToPad / StatueLayout.SlopeWidth, 1);
+        var natural = Site.ColumnAt(x, z).Height;
+        var part = Math.Min(layout.Pad.DistanceTo(x, z) / StatueLayout.SlopeWidth, 1);
         var smooth = part * part * (3 - 2 * part);
 
         return (int)Math.Round(StatueLayout.GroundY + (natural - StatueLayout.GroundY) * smooth);

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Terrain/Site.bin" LogicalName="Site.bin" />
+    <EmbeddedResource Include="Terrain/Plants.bin" LogicalName="Plants.bin" />
   </ItemGroup>
 
   <ItemGroup>

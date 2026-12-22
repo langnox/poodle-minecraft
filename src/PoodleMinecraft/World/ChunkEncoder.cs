@@ -26,7 +26,7 @@ internal static class ChunkEncoder
             puts.Add((ChunkKey(chunkX, chunkZ, FinalizedStateTag), BitConverter.GetBytes(2)));
             puts.Add((ChunkKey(chunkX, chunkZ, MetadataTag), ChunkMetadata.EntryKey));
             puts.Add((ChunkKey(chunkX, chunkZ, BlendingTag), NoBlending));
-            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D(chunk.Select(block => block.Key), ChunkBiomes(world, chunkX, chunkZ))));
+            puts.Add((ChunkKey(chunkX, chunkZ, Data3DTag), Data3D(chunk.Where(block => !block.Value.IsPassable).Select(block => block.Key), ChunkBiomes(world, chunkX, chunkZ))));
 
             foreach (var subChunk in chunk.GroupBy(block => (sbyte)(block.Key.Y >> 4)))
             {
